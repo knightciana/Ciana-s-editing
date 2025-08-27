@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Schedule Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Using Inter font from Google Fonts */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e2e8f0; /* A soft, pastel blue-gray */
+        }
+        /* Custom scrollbar for a more modern look */
+        ::-webkit-scrollbar {
+            height: 8px; /* For horizontal scrollbar */
+            width: 8px; /* For vertical scrollbar */
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a3a3a3;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #737373;
+        }
+        /* Style for the generated table to match the screenshot */
+        .schedule-table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 1rem;
+        }
+        .schedule-table th, .schedule-table td {
+            border: 1px solid #d1d5db; /* A softer gray border */
+            padding: 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+        .schedule-table th {
+            background-color: #f3f4f6; /* Light gray for headers */
+            font-weight: 600;
+        }
+        .schedule-table tr:nth-child(even) {
+            background-color: #f9fafb; /* Lighter alternating row color */
+        }
+        .email-content {
+            background-color: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+        }
+        .email-content .schedule-table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 1rem;
+        }
+        .email-content .schedule-table th, .email-content .schedule-table td {
+            border: 1px solid #d1d5db;
+            padding: 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+        .email-content .schedule-table th {
+            background-color: #f3f4f6;
+            font-weight: 600;
+        }
+        .email-content .schedule-table tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+        .email-content #team-schedule-table td:nth-child(1) {
+            width: 25%;
+        }
+        .email-content #team-schedule-table td:nth-child(3) {
+            width: 25%;
+        }
+        .tab-button.active {
+            background-color: #e0e7ff; /* A light pastel blue for active tab */
+            color: #4338ca;
+            border-color: #c7d2fe; /* A slightly darker blue for border */
+            border-bottom: 2px solid transparent;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        /* Flexbox for horizontal layout of interview day sections with scroll */
+        .days-container-horizontal {
+            display: flex;
+            flex-wrap: nowrap; /* Prevent wrapping to a new line */
+            gap: 1.5rem; /* Gap between day sections */
+            align-items: flex-start;
+            overflow-x: auto; /* Add horizontal scrolling */
+            padding-bottom: 1.5rem; /* Space for the scrollbar */
+        }
+        .day-section {
+            /* flex-shrink-0 prevents the sections from shrinking to fit */
+            flex-shrink: 0;
+            width: 24rem; /* Fixed width to ensure consistent sizing */
+        }
+        .editor-section {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+        }
+        .attendee-list-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* Style for the rich text editor */
+        #template-body {
+            min-height: 300px; /* Adjust height as needed */
+            border: 1px solid #d1d5db;
+            border-top: none;
+            padding: 1rem;
+            border-radius: 0 0 0.375rem 0.375rem;
+            outline: none;
+            overflow-y: auto;
+            background-color: white;
+        }
+
+        /* ENHANCED: Multi-level list styling with proper nesting */
+        #template-body ul {
+            list-style-type: disc;
+            margin-left: 1.5rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+            padding-left: 0;
+        }
+        
+        #template-body ol {
+            list-style-type: decimal;
+            margin-left: 1.5rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+            padding-left: 0;
+        }
+        
+        #template-body li {
+            margin-bottom: 0.25rem;
+            padding-left: 0.25rem;
+        }
+        
+        /* NEW: Nested list styles with different bullet types */
+        #template-body ul ul {
+            list-style-type: circle; /* Hollow circles for level 2 */
+            margin-top: 0.25rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        #template-body ul ul ul {
+            list-style-type: square; /* Squares for level 3 */
+        }
+        
+        #template-body ol ol {
+            list-style-type: lower-alpha; /* a, b, c for nested ordered lists */
+            margin-top: 0.25rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        #template-body ol ol ol {
+            list-style-type: lower-roman; /* i, ii, iii for level 3 */
+        }
+
+        /* Enhanced formatting button styles */
+        .format-btn {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #d1d5db;
+            background-color: white;
+            hover:bg-gray-100;
+            transition-colors: 200ms;
+            text-sm;
+            font-medium;
+            min-width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .format-btn:hover {
+            background-color: #f3f4f6;
+        }
+        .format-btn:active {
+            background-color: #e5e7eb;
+        }
+        .format-btn.bold {
+            font-weight: bold;
+        }
+        .format-btn.italic {
+            font-style: italic;
+        }
+        .format-btn.underline {
+            text-decoration: underline;
+        }
+        .format-btn.highlight {
+            background-color: #fef08a;
+            border-color: #facc15;
+        }
+
+        /* Modal styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 0.5rem;
+            max-width: 800px;
+            max-height: 90vh;
+            width: 100%;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        /* Template management styles */
+        .template-management {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* ENHANCED: Ensure nested lists show properly in preview and email content */
+        .email-content ul, #preview-body ul {
+            list-style-type: disc;
+            margin-left: 1.5rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+            padding-left: 0;
+        }
+        
+        .email-content ol, #preview-body ol {
+            list-style-type: decimal;
+            margin-left: 1.5rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+            padding-left: 0;
+        }
+        
+        .email-content li, #preview-body li {
+            margin-bottom: 0.25rem;
+            padding-left: 0.25rem;
+        }
+        
+        /* NEW: Nested list styles for preview and email content */
+        .email-content ul ul, #preview-body ul ul {
+            list-style-type: circle;
+            margin-top: 0.25rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .email-content ul ul ul, #preview-body ul ul ul {
+            list-style-type: square;
+        }
+        
+        .email-content ol ol, #preview-body ol ol {
+            list-style-type: lower-alpha;
+            margin-top: 0.25rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .email-content ol ol ol, #preview-body ol ol ol {
+            list-style-type: lower-roman;
+        }
+    </style>
+</head>
+<body class="bg-blue-50 text-gray-800 p-4 sm:p-6 md:p-8">
+
+    <!-- Main container for the application, now with max-w-7xl for a wider view -->
+    <div id="app-container" class="max-w-7xl mx-auto bg-white rounded-xl shadow-lg p-6 md:p-8">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 text-center">Interview Schedule Builder</h1>
+
+        <!-- Header section with control buttons -->
+        <header class="flex justify-between items-center mb-6 pb-4 border-b border-gray-200">
+            <div id="main-tabs" class="flex flex-wrap -mb-px">
+                <button id="tab-builder" class="tab-button active py-2 px-4 text-sm font-medium text-center text-gray-500 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300 transition-colors duration-300">
+                    Schedule Builder
+                </button>
+                <button id="tab-editor" class="tab-button py-2 px-4 text-sm font-medium text-center text-gray-500 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300 transition-colors duration-300">
+                    Editor
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <div id="main-content-container" class="bg-gray-50 p-6 rounded-b-lg border border-gray-200">
+            
+            <!-- Schedule Builder Tab Content -->
+            <div id="content-builder" class="tab-content active">
+                 <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-200">
+                    <button id="add-day-btn" class="bg-blue-400 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-300 focus:ring-opacity-75 transition-colors duration-300">
+                        Add Interview Day
+                    </button>
+                    <div class="flex gap-3">
+                        <button id="send-to-outlook-btn" class="bg-orange-400 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-300 focus:ring-opacity-75 transition-colors duration-300">
+                            📅 Send to Outlook Calendar
+                        </button>
+                        <button id="generate-emails-btn" class="bg-emerald-400 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:ring-opacity-75 transition-colors duration-300">
+                            Generate Emails
+                        </button>
+                    </div>
+                </div>
+                 <!-- Candidate Info Form -->
+                <div class="bg-violet-50 p-6 rounded-lg border border-gray-200 mb-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4">Candidate Information </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="candidate-first-name" class="block text-sm font-medium text-gray-700">First Name</label>
+                            <input type="text" id="candidate-first-name" placeholder="E.g., Ciana" class="mt-1 w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div>
+                            <label for="candidate-last-name" class="block text-sm font-medium text-gray-700">Last Name</label>
+                            <input type="text" id="candidate-last-name" placeholder="E.g., Smith" class="mt-1 w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div>
+                            <label for="candidate-email" class="block text-sm font-medium text-gray-700">Candidate Email</label>
+                            <input type="email" id="candidate-email" placeholder="E.g., ciana.smith@example.com" class="mt-1 w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div>
+                            <label for="candidate-source" class="block text-sm font-medium text-gray-700">Recruitment Source</label>
+                            <input type="text" id="candidate-source" placeholder="E.g., LinkedIn" class="mt-1 w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div>
+                            <label for="team-selection" class="block text-sm font-medium text-gray-700">Team</label>
+                            <select id="team-selection" class="mt-1 w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                                <option value="audit">audit</option>
+                                <option value="tax">tax</option>
+                                <option value="transaction advisory">transaction advisory</option>
+                                <option value="raa">raa</option>
+                                <option value="marketing">marketing</option>
+                                <option value="support">support</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Container where interview day sections will be added, now with flexbox for horizontal layout -->
+                <div id="days-container" class="days-container-horizontal">
+                    <!-- Dynamic content goes here -->
+                </div>
+
+                <!-- Output container for the generated email templates with a tabbed interface -->
+                <div id="output-container" class="mt-8 pt-6 border-t border-gray-200 hidden">
+                    <!-- Tab buttons -->
+                    <div id="tabs" class="flex flex-wrap -mb-px">
+                        <button id="tab-1" class="tab-button active py-2 px-4 text-sm font-medium text-center text-gray-500 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300 transition-colors duration-300">
+                            Email 1: Confirmation Request
+                        </button>
+                        <button id="tab-2" class="tab-button py-2 px-4 text-sm font-medium text-center text-gray-500 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300 transition-colors duration-300">
+                            Email 2: Team Interview - Confirmation Email
+                        </button>
+                        <button id="tab-3" class="tab-button py-2 px-4 text-sm font-medium text-center text-gray-500 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300 transition-colors duration-300">
+                            Email 3: Must Read Email
+                        </button>
+                    </div>
+
+                    <!-- Tab content containers - REMOVED Copy Formatted Email buttons -->
+                    <div id="email-content-container" class="bg-gray-50 p-6 rounded-b-lg border border-gray-200">
+                        <div id="email-1-container" class="tab-content active">
+                            <h2 class="text-xl font-semibold text-gray-800 mb-4">Email 1: Confirmation Request</h2>
+                            <div class="email-content"></div>
+                        </div>
+
+                        <div id="email-2-container" class="tab-content">
+                            <h2 class="text-xl font-semibold text-gray-800 mb-4">Email 2: Team Interview - Confirmation Email</h2>
+                            <div class="email-content"></div>
+                        </div>
+
+                        <div id="email-3-container" class="tab-content">
+                            <h2 class="text-xl font-semibold text-gray-800 mb-4">Email 3: Must Read Email</h2>
+                            <div class="email-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editor Tab Content -->
+            <div id="content-editor" class="tab-content">
+                <!-- Attendee Manager Section -->
+                <div class="editor-section mb-8">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-900">Attendee Manager</h2>
+                    <p class="text-sm text-gray-600 mb-4">Add or remove attendees. Your changes will be saved automatically on your device.</p>
+                    
+                    <!-- Add Attendee Form -->
+                    <div class="flex flex-col sm:flex-row gap-2 mb-6">
+                        <input
+                            type="text"
+                            id="new-attendee-name"
+                            placeholder="Enter attendee name"
+                            class="flex-grow rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:ring-opacity-50 p-3 text-sm"
+                        />
+                        <input
+                            type="url"
+                            id="new-attendee-bio-link"
+                            placeholder="Link to bio (optional)"
+                            class="flex-grow rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:ring-opacity-50 p-3 text-sm"
+                        />
+                        <select
+                            id="new-attendee-team"
+                            class="rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:ring-opacity-50 p-3 text-sm"
+                        >
+                        </select>
+                        <button
+                            id="add-attendee-btn"
+                            class="w-full sm:w-auto px-6 py-3 rounded-lg font-semibold text-white bg-green-500 shadow-md transition-all duration-200 hover:bg-green-600"
+                        >
+                            Add
+                        </button>
+                    </div>
+
+                    <!-- Attendee List -->
+                    <div id="attendee-list-container" class="attendee-list-container space-y-4 p-4 rounded-lg border border-gray-200 bg-gray-50">
+                        <!-- Attendee groups will be rendered here -->
+                    </div>
+                </div>
+                
+                <!-- Template Manager Section -->
+                <div class="editor-section mt-8">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-900">Template Manager</h2>
+                    <p class="text-sm text-gray-600 mb-4">Edit and save your email templates. Changes are saved automatically.</p>
+                    
+                    <!-- Template Management - REMOVED Preview button -->
+                    <div class="template-management">
+                        <label for="template-selector" class="block text-sm font-medium text-gray-700">Select Template:</label>
+                        <select id="template-selector" class="rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:ring-opacity-50 p-2 text-sm flex-grow max-w-xs">
+                            <!-- Templates will be populated dynamically -->
+                        </select>
+                        <button id="add-template-btn" class="px-3 py-2 bg-green-500 text-white text-sm rounded-lg hover:bg-green-600 transition-colors duration-200" title="Add New Template">
+                            + Add
+                        </button>
+                        <button id="delete-template-btn" class="px-3 py-2 bg-red-500 text-white text-sm rounded-lg hover:bg-red-600 transition-colors duration-200" title="Delete Template">
+                            🗑️ Delete
+                        </button>
+                    </div>
+                    
+                    <!-- Template Editor -->
+                    <div class="space-y-4">
+                         <div>
+                            <label for="template-subject" class="block text-sm font-medium text-gray-700">Subject</label>
+                            <input
+                                type="text"
+                                id="template-subject"
+                                class="mt-1 w-full p-2 border border-gray-300 rounded-md shadow-sm"
+                                placeholder="Enter email subject"
+                            />
+                        </div>
+                        <div>
+                            <label for="template-body" class="block text-sm font-medium text-gray-700">Body</label>
+                            <!-- Enhanced Formatting Toolbar -->
+                            <div class="bg-gray-100 border border-gray-300 rounded-t-md p-2 flex gap-2 flex-wrap">
+                                <button id="bold-btn" class="format-btn bold" title="Bold">
+                                    B
+                                </button>
+                                <button id="italic-btn" class="format-btn italic" title="Italic">
+                                    I
+                                </button>
+                                <button id="underline-btn" class="format-btn underline" title="Underline">
+                                    U
+                                </button>
+                                <button id="highlight-btn" class="format-btn highlight" title="Highlight">
+                                    H
+                                </button>
+                                <div class="w-px h-6 bg-gray-400 mx-1"></div>
+                                <button id="bullet-list-btn" class="format-btn" title="Bullet List (Tab to indent)">
+                                    • List
+                                </button>
+                                <button id="numbered-list-btn" class="format-btn" title="Numbered List (Tab to indent)">
+                                    1. List
+                                </button>
+                                <div class="w-px h-6 bg-gray-400 mx-1"></div>
+                                <button id="link-btn" class="format-btn" title="Add Link">
+                                    🔗
+                                </button>
+                                <button id="remove-format-btn" class="format-btn" title="Remove Formatting">
+                                    ✕
+                                </button>
+                            </div>
+                            <!-- Replaced textarea with a contenteditable div for rich text editing -->
+                            <div id="template-body" contenteditable="true" class="w-full rounded-b-md shadow-sm focus:ring-blue-500 focus:ring-opacity-50"></div>
+                        </div>
+                    </div>
+                    <div id="template-status" class="mt-2 text-sm text-gray-500"></div>
+                    
+                    <!-- Usage instructions -->
+                    <div class="mt-2 text-xs text-gray-400 italic">
+                        💡 Tip: In lists, press Tab to indent (create sub-bullets) and Shift+Tab to unindent
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview Modal - REMOVED (no longer accessible) -->
+    <div id="preview-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="text-lg font-semibold text-gray-900">Email Preview</h3>
+                <button id="close-preview-btn" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-4">
+                    <strong class="text-sm text-gray-600">Subject:</strong>
+                    <div id="preview-subject" class="mt-1 p-2 bg-gray-50 rounded border text-sm"></div>
+                </div>
+                <div>
+                    <strong class="text-sm text-gray-600">Body:</strong>
+                    <div id="preview-body" class="mt-1 p-4 bg-gray-50 rounded border min-h-32 text-sm"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- MODEL & DATA PERSISTENCE ---
+        const LOCAL_STORAGE_KEY_ATTENDEES = 'interviewScheduleAttendees';
+        const LOCAL_STORAGE_KEY_TEMPLATES = 'interviewScheduleTemplates';
+        
+        // Default data structure for attendees with bio links
+        let attendeesList = {
+            "Audit": [
+                {name: "Alysse Mazzei", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/alysse-mazzei/"},
+                {name: "Cindy Buttress", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/cindy-buttress/"},
+                {name: "David Knippa", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/david-knippa/"},
+                {name: "Diana Mil", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/diana-mil/"},
+                {name: "Laura Jones", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/laura-jones/"},
+                {name: "Lauren Hurley", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/lauren-hurley/"},
+                {name: "Lesley Hargraves", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/lesley-hargraves/"},
+                {name: "Meg Youngblood", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/meg-youngblood/"},
+                {name: "Punja Patel", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/punja-patel/"},
+                {name: "Tara Hojnacki", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/tara-hojnacki/"}
+            ],
+            "Family Office": [
+                {name: "Becky Frank", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/becky-frank/"},
+                {name: "Dana McCartney", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/dana-mccartney/"},
+                {name: "Justin Strickland", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/justin-strickland/"},
+                {name: "Kelly Perkins", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/kelly-perkins/"},
+                {name: "Kristy Holmes-Hetzel", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/kristy-holmes-hetzel/"},
+                {name: "Laura Willard", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/laura-willard/"},
+                {name: "Letti Garza", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/letti-garza/"},
+                {name: "Lori Page", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/lori-page/"}
+            ],
+            "RAA": [
+                {name: "Josh Cross", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/josh-cross/"},
+                {name: "Kate Williams", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/kate-williams/"}
+            ],
+            "Talent": [
+                {name: "Amy Gates", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/amy-gates/"},
+                {name: "Hao Hue", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/hao-hue/"},
+                {name: "Sarah Holcombe", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/sarah-taylor-holcombe/"}
+            ],
+            "Tax": [
+                {name: "Margaret Schwanke", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/margaret-schwanke/"},
+                {name: "Mike Hoover", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/mike-hoover/"},
+                {name: "Steve Knebel", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/steven-knebel/"},
+                {name: "Todd Miller", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/todd-miller/"}
+            ],
+            "Transaction Advisory": [
+                {name: "Andrew Hunsberger", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/andrew-hunsberger/"},
+                {name: "Brandon Lamb", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/brandon-lamb/"},
+                {name: "Brian Bell", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/brian-bell/"},
+                {name: "Cody Strynadka", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/cody-strynadka/"},
+                {name: "Dan Feeley", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/dan-feeley/"},
+                {name: "Evan Morris", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/evan-morris/"},
+                {name: "Lathrop Smith", bioLink: "https://www.mlrpc.com/who-we-are/meet-the-team/lathrop-smith/"}
+            ]
+        };
+
+        // Default email templates
+        const defaultTemplates = {
+            'email-1': {
+                subject: 'Interview Schedule',
+                body: `Hi first name,
+
+Would the following schedule happen to work for you?
+
+schedule_placeholder
+
+Once you confirm, I will send you the calendar invitations with the meeting links and outline who you will be meeting with.
+
+Thanks!`,
+                isDefault: true
+            },
+            'email-2': {
+                subject: 'Interview with the team',
+                body: `Hi first name,
+
+We are excited to have you meet additional members of our team_name team. I have you confirmed for virtual interviews on interview_dates.
+
+What to Expect:
+<ul>
+<li>You will be receiving separate calendar invitations with the links to join each meeting. There should be total_invites in total. Please let me know if you have not received them or if you are missing any.</li>
+<li>You should be able to access the meeting even before the interview time. I suggest testing out the link and seeing if your audio/video work properly. Let me know if you encounter any issues and I can help troubleshoot.</li>
+<li>We recommend not conducting the meeting from your phone as that can impact the meeting connection.</li>
+<li>We've told our team not to fret if kids/pets make a guest appearance – same goes for you!</li>
+</ul>
+
+Interview Schedule:
+candidate_schedule_placeholder
+
+Please use this opportunity to learn as much about our firm as possible. All the interviewers will be happy to answer any questions. Feel free to reach out to any of us if you have questions following the interview.
+
+In the meantime, we encourage you to take a deeper dive into our employee experience and learn more about how we make balance possible in a deadline-driven industry. You can also check out our Instagram (@maxlocrit)!
+
+Please let me know if you have any questions between now and then!`,
+                isDefault: true
+            },
+            'email-3': {
+                subject: 'Interview with full_name',
+                body: `Hi team,
+
+Below is everything you'll need for the upcoming interviews with full_name. Please be sure to submit your interview form and hiring recommendation before the scheduled candidate discussion.
+
+If this is your first time interviewing at ML&R, or if you would like additional information about our interviewing process, please see the attached Interview Guide. Even if you have interviewed before, there is a section about what you shouldn't ask as well as what shouldn't be documented during the interview that we suggest you review (pg. 2).
+
+Key Candidate Info:
+<ul>
+<li>Contact info: full_name - candidate_email</li>
+<li>If you experience technical difficulties and can't get ahold of the talent team, please be prepared to reach out to the candidate directly.</li>
+<li>Source: candidate_source</li>
+</ul>
+
+Interview Schedule:
+team_schedule_placeholder
+
+Let us know if you have any questions.
+
+Thanks!`,
+                isDefault: true
+            }
+        };
+
+        let emailTemplates = {};
+
+        /**
+         * Loads the attendee list from localStorage, or uses the default if none is found.
+         */
+        function loadAttendees() {
+            try {
+                const storedData = localStorage.getItem(LOCAL_STORAGE_KEY_ATTENDEES);
+                if (storedData) {
+                    attendeesList = JSON.parse(storedData);
+                }
+            } catch (e) {
+                console.error("Error loading attendees from localStorage:", e);
+            }
+        }
+
+        /**
+         * Saves the current attendee list to localStorage.
+         */
+        function saveAttendees() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY_ATTENDEES, JSON.stringify(attendeesList));
+            } catch (e) {
+                console.error("Error saving attendees to localStorage:", e);
+            }
+        }
+
+        /**
+         * Loads email templates from localStorage, or uses defaults if none found.
+         */
+        function loadTemplates() {
+            try {
+                const storedData = localStorage.getItem(LOCAL_STORAGE_KEY_TEMPLATES);
+                if (storedData) {
+                    emailTemplates = JSON.parse(storedData);
+                } else {
+                    // Set up initial templates with proper HTML formatting
+                    emailTemplates = JSON.parse(JSON.stringify(defaultTemplates));
+                }
+            } catch (e) {
+                console.error("Error loading templates from localStorage:", e);
+                emailTemplates = JSON.parse(JSON.stringify(defaultTemplates));
+            }
+        }
+
+        /**
+         * Saves the current email templates to localStorage.
+         */
+        function saveTemplates() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY_TEMPLATES, JSON.stringify(emailTemplates));
+            } catch (e) {
+                console.error("Error saving templates to localStorage:", e);
+            }
+        }
+
+        /**
+         * Renders the template selector dropdown
+         */
+        function renderTemplateSelector() {
+            const templateSelector = document.getElementById('template-selector');
+            const currentValue = templateSelector.value;
+            
+            templateSelector.innerHTML = '';
+            
+            const sortedTemplateKeys = Object.keys(emailTemplates).sort();
+            sortedTemplateKeys.forEach(key => {
+                const template = emailTemplates[key];
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = template.subject || key;
+                templateSelector.appendChild(option);
+            });
+            
+            // Restore selection or select first template
+            if (currentValue && emailTemplates[currentValue]) {
+                templateSelector.value = currentValue;
+            } else if (sortedTemplateKeys.length > 0) {
+                templateSelector.value = sortedTemplateKeys[0];
+            }
+        }
+
+        // FIXED: Enhanced "Send to Outlook Calendar" function that creates individual draft invitations
+        function sendToOutlookCalendar() {
+            const firstName = document.getElementById('candidate-first-name').value.trim();
+            const lastName = document.getElementById('candidate-last-name').value.trim();
+            const candidateEmail = document.getElementById('candidate-email').value.trim();
+            
+            const fullName = `${firstName} ${lastName}`.trim();
+            
+            if (!firstName) {
+                alert('Please enter the candidate\'s first name before creating calendar events.');
+                return;
+            }
+
+            const daySections = document.querySelectorAll('.day-section');
+            if (daySections.length === 0) {
+                alert('Please add some interview days and slots first.');
+                return;
+            }
+
+            // Collect all interview data (excluding breaks)
+            const calendarEvents = [];
+            let eventCounter = 1;
+
+            daySections.forEach(day => {
+                const dateInput = day.querySelector('.date-input');
+                const rawDate = dateInput.value;
+                if (!rawDate) return;
+
+                const slotSections = day.querySelectorAll('.slot-section');
+                slotSections.forEach(slot => {
+                    const startTime = slot.querySelector('.start-time-input').value;
+                    const endTime = slot.querySelector('.end-time-input').value;
+                    const sessionName = slot.querySelector('.session-input').value;
+                    const isBreak = slot.querySelector('.break-checkbox').checked;
+                    const isWrapUp = slot.querySelector('.wrap-up-checkbox').checked;
+                    const attendees = Array.from(slot.querySelectorAll('.attendee-list li')).map(li => li.textContent.trim());
+                    
+                    // Skip breaks
+                    if (isBreak || !startTime || !endTime) return;
+                    
+                    try {
+                        const startDateTime = new Date(`${rawDate}T${startTime}:00`);
+                        const endDateTime = new Date(`${rawDate}T${endTime}:00`);
+                        
+                        if (isNaN(startDateTime.getTime()) || isNaN(endDateTime.getTime())) {
+                            console.warn(`Invalid date/time for slot: ${rawDate} ${startTime}-${endTime}`);
+                            return;
+                        }
+                        
+                        let eventTitle = '';
+                        if (sessionName) {
+                            eventTitle = `Interview - ${fullName} - ${sessionName}`;
+                        } else if (isWrapUp) {
+                            eventTitle = `Interview Wrap-up - ${fullName}`;
+                        } else {
+                            eventTitle = `Interview - ${fullName} - Session ${eventCounter}`;
+                            eventCounter++;
+                        }
+                        
+                        // Create event description with candidate info and attendee details
+                        let eventDescription = `Interview with ${fullName}`;
+                        if (candidateEmail) {
+                            eventDescription += `\n\nCandidate Email: ${candidateEmail}`;
+                        }
+                        if (attendees.length > 0) {
+                            eventDescription += `\n\nInterviewers:\n${attendees.map(name => `• ${name}`).join('\n')}`;
+                        }
+                        eventDescription += `\n\nPlease review and adjust the meeting details as needed before sending.`;
+                        
+                        calendarEvents.push({
+                            title: eventTitle,
+                            start: startDateTime,
+                            end: endDateTime,
+                            description: eventDescription,
+                            attendees: attendees,
+                            candidateEmail: candidateEmail
+                        });
+                    } catch (error) {
+                        console.error('Error processing slot:', error);
+                    }
+                });
+            });
+
+            if (calendarEvents.length === 0) {
+                alert('No interview slots found. Please add some interview slots that are not marked as breaks.');
+                return;
+            }
+
+            // Confirm before opening multiple tabs
+            const confirmed = confirm(`This will open ${calendarEvents.length} Outlook calendar draft(s) in new tabs. Each draft will be pre-populated with event details and can be edited before sending.\n\nContinue?`);
+            if (!confirmed) return;
+
+            try {
+                // Open each event as a draft in Outlook
+                calendarEvents.forEach((event, index) => {
+                    setTimeout(() => {
+                        createOutlookDraft(event);
+                    }, index * 1000); // Stagger the opening to avoid popup blocking
+                });
+
+                // Show success message
+                setTimeout(() => {
+                    alert(`✅ Success!\n\n${calendarEvents.length} Outlook calendar draft(s) have been opened.\n\nEach draft includes:\n• Pre-filled event details\n• Candidate information\n• Interviewer names\n• Time and date\n\nPlease review and edit each draft before sending the invitations.`);
+                }, calendarEvents.length * 1000 + 500);
+
+            } catch (error) {
+                console.error('Error creating Outlook drafts:', error);
+                alert('Error creating calendar drafts. Please try again.');
+            }
+        }
+
+        // Helper function to create individual Outlook draft
+        function createOutlookDraft(event) {
+            try {
+                // Format dates for Outlook (ISO format)
+                const startISO = event.start.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+                const endISO = event.end.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+                
+                // Prepare attendee list for invitation
+                let attendeeList = [];
+                if (event.candidateEmail) {
+                    attendeeList.push(event.candidateEmail);
+                }
+                
+                // URL encode the description for proper formatting
+                const encodedDescription = encodeURIComponent(event.description);
+                const encodedSubject = encodeURIComponent(event.title);
+                
+                // Create Outlook calendar URL with parameters
+                const outlookParams = new URLSearchParams({
+                    subject: event.title,
+                    startdt: startISO,
+                    enddt: endISO,
+                    body: event.description
+                });
+                
+                // Add attendees if available
+                if (attendeeList.length > 0) {
+                    outlookParams.append('to', attendeeList.join(';'));
+                }
+                
+                // Try Office 365 first, then fallback to Outlook.com
+                const outlookUrl = `https://outlook.office.com/calendar/0/deeplink/compose?${outlookParams.toString()}`;
+                
+                // Open in new tab
+                const newWindow = window.open(outlookUrl, '_blank');
+                
+                // Fallback if Office 365 doesn't work
+                if (!newWindow || newWindow.closed) {
+                    const outlookComUrl = `https://outlook.live.com/calendar/0/deeplink/compose?${outlookParams.toString()}`;
+                    window.open(outlookComUrl, '_blank');
+                }
+                
+            } catch (error) {
+                console.error('Error creating Outlook draft:', error);
+                
+                // Final fallback: Just open Outlook calendar
+                window.open('https://outlook.office.com/calendar/', '_blank');
+            }
+        }
+
+        // Helper function to format datetime for ICS
+        function formatDateTimeForICS(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            
+            return `${year}${month}${day}T${hours}${minutes}${seconds}`;
+        }
+
+        // ENHANCED: Better list insertion functions with nested support
+        function insertBulletList() {
+            const selection = window.getSelection();
+            if (selection.rangeCount > 0) {
+                // Try the standard way first
+                try {
+                    document.execCommand('insertUnorderedList', false, null);
+                } catch (e) {
+                    // Fallback: Manual insertion
+                    const range = selection.getRangeAt(0);
+                    const ul = document.createElement('ul');
+                    const li = document.createElement('li');
+                    li.appendChild(document.createTextNode('List item'));
+                    ul.appendChild(li);
+                    
+                    try {
+                        range.deleteContents();
+                        range.insertNode(ul);
+                        
+                        // Position cursor inside the list item
+                        const newRange = document.createRange();
+                        newRange.selectNodeContents(li);
+                        newRange.collapse(false);
+                        selection.removeAllRanges();
+                        selection.addRange(newRange);
+                    } catch (insertError) {
+                        console.error('Error inserting list:', insertError);
+                    }
+                }
+            } else {
+                // No selection, just insert at the end
+                const templateBody = document.getElementById('template-body');
+                const ul = document.createElement('ul');
+                const li = document.createElement('li');
+                li.appendChild(document.createTextNode('List item'));
+                ul.appendChild(li);
+                templateBody.appendChild(ul);
+                
+                // Focus and position cursor
+                const range = document.createRange();
+                range.selectNodeContents(li);
+                range.collapse(false);
+                selection.removeAllRanges();
+                selection.addRange(range);
+            }
+            document.getElementById('template-body').focus();
+        }
+
+        function insertNumberedList() {
+            const selection = window.getSelection();
+            if (selection.rangeCount > 0) {
+                // Try the standard way first
+                try {
+                    document.execCommand('insertOrderedList', false, null);
+                } catch (e) {
+                    // Fallback: Manual insertion
+                    const range = selection.getRangeAt(0);
+                    const ol = document.createElement('ol');
+                    const li = document.createElement('li');
+                    li.appendChild(document.createTextNode('List item'));
+                    ol.appendChild(li);
+                    
+                    try {
+                        range.deleteContents();
+                        range.insertNode(ol);
+                        
+                        // Position cursor inside the list item
+                        const newRange = document.createRange();
+                        newRange.selectNodeContents(li);
+                        newRange.collapse(false);
+                        selection.removeAllRanges();
+                        selection.addRange(newRange);
+                    } catch (insertError) {
+                        console.error('Error inserting list:', insertError);
+                    }
+                }
+            } else {
+                // No selection, just insert at the end
+                const templateBody = document.getElementById('template-body');
+                const ol = document.createElement('ol');
+                const li = document.createElement('li');
+                li.appendChild(document.createTextNode('List item'));
+                ol.appendChild(li);
+                templateBody.appendChild(ol);
+                
+                // Focus and position cursor
+                const range = document.createRange();
+                range.selectNodeContents(li);
+                range.collapse(false);
+                selection.removeAllRanges();
+                selection.addRange(range);
+            }
+            document.getElementById('template-body').focus();
+        }
+
+        // Function to handle Tab key for list indentation
+        function handleTabInList(event) {
+            const selection = window.getSelection();
+            if (!selection.rangeCount) return false;
+
+            const range = selection.getRangeAt(0);
+            let currentElement = range.commonAncestorContainer;
+            
+            // Find the closest list item
+            while (currentElement && currentElement.nodeType !== 1) {
+                currentElement = currentElement.parentNode;
+            }
+            
+            let listItem = currentElement;
+            while (listItem && listItem.tagName !== 'LI') {
+                listItem = listItem.parentNode;
+            }
+            
+            if (!listItem) return false;
+
+            event.preventDefault();
+            
+            if (event.shiftKey) {
+                // Shift+Tab: Unindent (outdent)
+                document.execCommand('outdent', false, null);
+            } else {
+                // Tab: Indent
+                document.execCommand('indent', false, null);
+            }
+            
+            return true;
+        }
+
+        // --- CONTROLLERS ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load data before doing anything else
+            loadAttendees();
+            loadTemplates();
+            
+            const mainTabsContainer = document.getElementById('main-tabs');
+            const addDayBtn = document.getElementById('add-day-btn');
+            const generateEmailsBtn = document.getElementById('generate-emails-btn');
+            const sendToOutlookBtn = document.getElementById('send-to-outlook-btn'); // FIXED
+            const daysContainer = document.getElementById('days-container');
+            const emailTabsContainer = document.getElementById('tabs');
+            const newAttendeeNameInput = document.getElementById('new-attendee-name');
+            const newAttendeeBioLinkInput = document.getElementById('new-attendee-bio-link');
+            const newAttendeeTeamSelect = document.getElementById('new-attendee-team');
+            const addAttendeeBtn = document.getElementById('add-attendee-btn');
+            const attendeeListContainer = document.getElementById('attendee-list-container');
+            const templateSelector = document.getElementById('template-selector');
+            const templateSubjectInput = document.getElementById('template-subject');
+            const templateBodyDiv = document.getElementById('template-body');
+            
+            // Formatting buttons
+            const boldBtn = document.getElementById('bold-btn');
+            const italicBtn = document.getElementById('italic-btn');
+            const underlineBtn = document.getElementById('underline-btn');
+            const highlightBtn = document.getElementById('highlight-btn');
+            const bulletListBtn = document.getElementById('bullet-list-btn');
+            const numberedListBtn = document.getElementById('numbered-list-btn');
+            const linkBtn = document.getElementById('link-btn');
+            const removeFormatBtn = document.getElementById('remove-format-btn');
+            
+            // Template management buttons
+            const addTemplateBtn = document.getElementById('add-template-btn');
+            const deleteTemplateBtn = document.getElementById('delete-template-btn');
+            
+            // Preview modal elements (REMOVED preview button functionality)
+            const previewModal = document.getElementById('preview-modal');
+            const closePreviewBtn = document.getElementById('close-preview-btn');
+
+            // Add Tab key handler for template body
+            templateBodyDiv.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab') {
+                    // Try to handle tab in lists first
+                    if (handleTabInList(e)) {
+                        return; // Tab was handled by list logic
+                    }
+                    // If not in a list, prevent default tab behavior to avoid losing focus
+                    e.preventDefault();
+                }
+            });
+
+            // Event listeners for main app tabs
+            mainTabsContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('tab-button')) {
+                    const tabId = e.target.id;
+                    switchMainTab(tabId);
+                }
+            });
+
+            // Event listener for adding a new day
+            if (addDayBtn) {
+                addDayBtn.addEventListener('click', addDay);
+            }
+
+            // Event listener for generating the final emails
+            if (generateEmailsBtn) {
+                generateEmailsBtn.addEventListener('click', generateEmails);
+            }
+
+            // FIXED: Event listener for sending to Outlook Calendar
+            if (sendToOutlookBtn) {
+                sendToOutlookBtn.addEventListener('click', sendToOutlookCalendar);
+            }
+
+            // Use event delegation for dynamically added buttons on the schedule builder page
+            daysContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('add-slot-btn')) {
+                    const daySection = e.target.closest('.day-section');
+                    addSlot(daySection);
+                }
+                if (e.target.classList.contains('add-attendee-btn')) {
+                    const slotSection = e.target.closest('.slot-section');
+                    addAttendeeToSlot(slotSection);
+                }
+                 if (e.target.classList.contains('remove-day-btn')) {
+                    e.target.closest('.day-section').remove();
+                }
+                if (e.target.classList.contains('remove-slot-btn')) {
+                    e.target.closest('.slot-section').remove();
+                }
+            });
+            
+            // Use event delegation for buttons on the editor page
+            attendeeListContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('remove-attendee-btn')) {
+                    const team = e.target.dataset.team;
+                    const name = e.target.dataset.name;
+                    removeAttendee(team, name);
+                }
+            });
+
+            // Event listener for adding a new attendee from the editor page
+            addAttendeeBtn.addEventListener('click', () => {
+                const name = newAttendeeNameInput.value.trim();
+                const bioLink = newAttendeeBioLinkInput.value.trim();
+                const team = newAttendeeTeamSelect.value;
+                if (name) {
+                    addAttendeeToMasterList(team, name, bioLink);
+                    newAttendeeNameInput.value = ''; // Clear input
+                    newAttendeeBioLinkInput.value = ''; // Clear input
+                }
+            });
+
+            // Event listener for template selector changes
+            templateSelector.addEventListener('change', (e) => {
+                renderTemplateEditor(e.target.value);
+            });
+            
+            // Event listener for template subject and body changes (auto-save)
+            templateSubjectInput.addEventListener('input', saveCurrentTemplate);
+            templateBodyDiv.addEventListener('input', saveCurrentTemplate);
+
+            // Event listeners for formatting buttons
+            boldBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.execCommand('bold', false, null);
+                templateBodyDiv.focus();
+            });
+
+            italicBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.execCommand('italic', false, null);
+                templateBodyDiv.focus();
+            });
+
+            underlineBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.execCommand('underline', false, null);
+                templateBodyDiv.focus();
+            });
+
+            highlightBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.execCommand('hiliteColor', false, '#fef08a'); // Yellow highlight
+                templateBodyDiv.focus();
+            });
+
+            // Using the enhanced list functions with Tab support
+            bulletListBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                insertBulletList();
+            });
+
+            numberedListBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                insertNumberedList();
+            });
+
+            linkBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const url = prompt('Enter the URL:');
+                if (url) {
+                    document.execCommand('createLink', false, url);
+                }
+                templateBodyDiv.focus();
+            });
+
+            removeFormatBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.execCommand('removeFormat', false, null);
+                templateBodyDiv.focus();
+            });
+
+            // Template management event listeners
+            addTemplateBtn.addEventListener('click', () => {
+                const templateName = prompt('Enter a name for the new template:');
+                if (templateName && templateName.trim()) {
+                    addNewTemplate(templateName.trim());
+                }
+            });
+
+            deleteTemplateBtn.addEventListener('click', () => {
+                const currentTemplate = templateSelector.value;
+                if (emailTemplates[currentTemplate] && !emailTemplates[currentTemplate].isDefault) {
+                    if (confirm(`Are you sure you want to delete the template "${emailTemplates[currentTemplate].subject}"?`)) {
+                        deleteTemplate(currentTemplate);
+                    }
+                } else {
+                    alert('Cannot delete default templates.');
+                }
+            });
+
+            // Preview modal event listeners (still needed for modal close)
+            closePreviewBtn.addEventListener('click', () => {
+                previewModal.style.display = 'none';
+            });
+
+            previewModal.addEventListener('click', (e) => {
+                if (e.target === previewModal) {
+                    previewModal.style.display = 'none';
+                }
+            });
+
+            // Event listener for email tab switching
+            emailTabsContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('tab-button')) {
+                    const tabId = e.target.id;
+                    switchEmailTab(tabId);
+                }
+            });
+            
+            // Initial render calls
+            renderTemplateSelector();
+            renderAttendeeManager();
+            renderTemplateEditor(templateSelector.value);
+            addDay();
+
+        });
+
+        // --- TEMPLATE MANAGEMENT FUNCTIONS ---
+
+        /**
+         * Adds a new template
+         */
+        function addNewTemplate(name) {
+            const templateId = `custom-${Date.now()}`;
+            emailTemplates[templateId] = {
+                subject: name,
+                body: '<p>Enter your email content here...</p>',
+                isDefault: false
+            };
+            saveTemplates();
+            renderTemplateSelector();
+            document.getElementById('template-selector').value = templateId;
+            renderTemplateEditor(templateId);
+            
+            const statusDiv = document.getElementById('template-status');
+            statusDiv.textContent = `New template "${name}" created successfully.`;
+            setTimeout(() => {
+                statusDiv.textContent = '';
+            }, 3000);
+        }
+
+        /**
+         * Deletes a template
+         */
+        function deleteTemplate(templateId) {
+            delete emailTemplates[templateId];
+            saveTemplates();
+            renderTemplateSelector();
+            
+            // Select the first available template
+            const firstTemplate = Object.keys(emailTemplates)[0];
+            if (firstTemplate) {
+                document.getElementById('template-selector').value = firstTemplate;
+                renderTemplateEditor(firstTemplate);
+            }
+            
+            const statusDiv = document.getElementById('template-status');
+            statusDiv.textContent = 'Template deleted successfully.';
+            setTimeout(() => {
+                statusDiv.textContent = '';
+            }, 3000);
+        }
+
+        // --- VIEW & LOGIC FUNCTIONS ---
+        
+        /**
+         * Switches the main content tab.
+         * @param {string} activeTabId - The ID of the main tab to activate.
+         */
+        function switchMainTab(activeTabId) {
+            document.querySelectorAll('#main-tabs .tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            document.querySelectorAll('#main-content-container .tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            const activeTab = document.getElementById(activeTabId);
+            const activeContentId = `content-${activeTabId.split('-')[1]}`;
+            const activeContent = document.getElementById(activeContentId);
+
+            if (activeTab) activeTab.classList.add('active');
+            if (activeContent) activeContent.classList.add('active');
+
+            // Re-render editor content if switching to the editor tab
+            if (activeTabId === 'tab-editor') {
+                renderAttendeeManager();
+                renderTemplateEditor(document.getElementById('template-selector').value);
+            }
+        }
+
+        /**
+         * Switches the email output tab.
+         * @param {string} activeTabId - The ID of the email tab to activate.
+         */
+        function switchEmailTab(activeTabId) {
+            // Deactivate all tab buttons and content
+            document.querySelectorAll('#tabs .tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            document.querySelectorAll('#email-content-container .tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Activate the clicked tab button and its corresponding content
+            const activeTab = document.getElementById(activeTabId);
+            const activeContentId = `email-${activeTabId.split('-')[1]}-container`;
+            const activeContent = document.getElementById(activeContentId);
+
+            if (activeTab) activeTab.classList.add('active');
+            if (activeContent) activeContent.classList.add('active');
+        }
+
+        /**
+         * Creates and appends a new "Interview Day" section to the DOM.
+         */
+        function addDay() {
+            const daysContainer = document.getElementById('days-container');
+            const dayId = `day-${Date.now()}`; // Unique ID for the day
+            const dayElement = document.createElement('div');
+            dayElement.className = 'day-section bg-gray-50 p-4 rounded-lg border border-gray-200 shadow-sm';
+            dayElement.id = dayId;
+
+            dayElement.innerHTML = `
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex-grow">
+                        <label for="date-${dayId}" class="block text-sm font-medium text-gray-700 mb-1">Interview Date</label>
+                        <input type="date" id="date-${dayId}" class="date-input w-full md:w-auto p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <button class="remove-day-btn text-rose-500 hover:text-rose-700 font-semibold ml-4">Remove Day</button>
+                </div>
+                <div class="slots-container space-y-4">
+                    <!-- Interview slots for this day will be added here -->
+                </div>
+                <button class="add-slot-btn mt-4 bg-purple-400 text-white font-semibold py-2 px-3 rounded-md hover:bg-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-300 focus:ring-opacity-75 text-sm transition-colors duration-300">
+                    Add Interview Slot
+                </button>
+            `;
+            daysContainer.appendChild(dayElement);
+        }
+
+        /**
+         * Creates and appends a new "Interview Slot" section to a specific day.
+         * @param {HTMLElement} dayElement - The parent day section element.
+         */
+        function addSlot(dayElement) {
+            const slotsContainer = dayElement.querySelector('.slots-container');
+            const slotId = `slot-${Date.now()}`;
+            const slotElement = document.createElement('div');
+            slotElement.className = 'slot-section bg-white p-4 rounded-md border border-gray-200';
+            slotElement.id = slotId;
+
+            // Generate the dropdown options from the current attendeesList
+            let attendeeOptions = '';
+            for (const team in attendeesList) {
+                attendeeOptions += `<optgroup label="${team}">`;
+                attendeesList[team].forEach(attendee => {
+                    attendeeOptions += `<option value="${attendee.name}">${attendee.name}</option>`;
+                });
+                attendeeOptions += `</optgroup>`;
+            }
+
+            slotElement.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-grow pr-4">
+                        <div>
+                            <label for="start-time-${slotId}" class="block text-xs font-medium text-gray-600">Start Time</label>
+                            <input type="time" id="start-time-${slotId}" class="start-time-input mt-1 w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                        <div>
+                            <label for="end-time-${slotId}" class="block text-xs font-medium text-gray-600">End Time</label>
+                            <input type="time" id="end-time-${slotId}" class="end-time-input mt-1 w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <label for="session-${slotId}" class="block text-xs font-medium text-gray-600">Session Name (Optional)</label>
+                    <div class="flex items-center space-x-2 mt-1">
+                        <!-- Adjusted the width of the input field to be smaller -->
+                        <input type="text" id="session-name-${slotId}" class="session-input w-2/4 p-2 border border-gray-300 rounded-md shadow-sm" placeholder="E.g., Session 1">
+                        <input type="checkbox" id="break-checkbox-${slotId}" class="break-checkbox rounded text-indigo-600 focus:ring-indigo-500 h-5 w-5 transition duration-150 ease-in-out">
+                        <label for="break-checkbox-${slotId}" class="text-sm font-medium text-gray-700">Break</label>
+                        <input type="checkbox" id="wrap-up-checkbox-${slotId}" class="wrap-up-checkbox rounded text-indigo-600 focus:ring-indigo-500 h-5 w-5 transition duration-150 ease-in-out">
+                        <label for="wrap-up-checkbox-${slotId}" class="text-sm font-medium text-gray-700 whitespace-nowrap">Wrap Up</label>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <label class="block text-xs font-medium text-gray-600">Attendees</label>
+                    <div class="flex items-center mt-1 gap-2">
+                        <select class="attendee-select flex-grow p-2 border border-gray-300 rounded-md shadow-sm">
+                            ${attendeeOptions}
+                        </select>
+                        <button class="add-attendee-btn bg-gray-200 text-gray-800 font-semibold py-2 px-3 rounded-md hover:bg-gray-300 text-sm transition-colors duration-300">Add</button>
+                    </div>
+                </div>
+                <ul class="attendee-list list-disc list-inside mt-3 text-gray-700 space-y-1">
+                    <!-- Added attendees will appear here -->
+                </ul>
+                <div class="mt-4">
+                    <label for="interview-form-url-${slotId}" class="block text-xs font-medium text-gray-600">Interview Form URL</label>
+                    <input type="url" id="interview-form-url-${slotId}" class="interview-form-url-input mt-1 w-full p-2 border border-gray-300 rounded-md shadow-sm" placeholder="Paste form link for this session">
+                </div>
+                <!-- UPDATED: Remove Slot button now matches Remove Day button style -->
+                <div class="text-right mt-4">
+                    <button class="remove-slot-btn text-rose-500 hover:text-rose-700 font-semibold">Remove Slot</button>
+                </div>
+            `;
+            slotsContainer.appendChild(slotElement);
+            
+            // Add event listeners for the newly created checkboxes
+            const sessionNameInput = slotElement.querySelector(`#session-name-${slotId}`);
+            const breakCheckbox = slotElement.querySelector(`#break-checkbox-${slotId}`);
+            const wrapUpCheckbox = slotElement.querySelector(`#wrap-up-checkbox-${slotId}`);
+
+            breakCheckbox.addEventListener('change', () => {
+                if (breakCheckbox.checked) {
+                    sessionNameInput.value = 'Break';
+                    sessionNameInput.disabled = true;
+                    wrapUpCheckbox.disabled = true;
+                    wrapUpCheckbox.checked = false;
+                    sessionNameInput.classList.add('bg-gray-100');
+                } else {
+                    sessionNameInput.value = '';
+                    sessionNameInput.disabled = false;
+                    wrapUpCheckbox.disabled = false;
+                    sessionNameInput.classList.remove('bg-gray-100');
+                }
+            });
+
+            wrapUpCheckbox.addEventListener('change', () => {
+                 if (wrapUpCheckbox.checked) {
+                    sessionNameInput.value = 'Wrap Up';
+                    sessionNameInput.disabled = true;
+                    breakCheckbox.disabled = true;
+                    breakCheckbox.checked = false;
+                    sessionNameInput.classList.add('bg-gray-100');
+                 } else {
+                    sessionNameInput.value = '';
+                    sessionNameInput.disabled = false;
+                    breakCheckbox.disabled = false;
+                    sessionNameInput.classList.remove('bg-gray-100');
+                 }
+            });
+            
+            // Add an event listener to the newly created start time input
+            const startTimeInput = slotElement.querySelector('.start-time-input');
+            const endTimeInput = slotElement.querySelector('.end-time-input');
+            
+            startTimeInput.addEventListener('input', (e) => {
+                const startTimeValue = e.target.value;
+                if (startTimeValue) {
+                    const [hours, minutes] = startTimeValue.split(':').map(Number);
+                    let newHours = hours + 1;
+                    if (newHours >= 24) {
+                        newHours -= 24;
+                    }
+                    const newHoursString = String(newHours).padStart(2, '0');
+                    endTimeInput.value = `${newHoursString}:${String(minutes).padStart(2, '0')}`;
+                }
+            });
+        }
+
+        /**
+         * Adds a selected attendee to a specific slot's attendee list, preventing duplicates.
+         * @param {HTMLElement} slotElement - The parent slot section element.
+         */
+        function addAttendeeToSlot(slotElement) {
+            const select = slotElement.querySelector('.attendee-select');
+            const attendeeName = select.value;
+            const attendeeList = slotElement.querySelector('.attendee-list');
+
+            // Check if the attendee is already in the list
+            const existingAttendees = Array.from(attendeeList.querySelectorAll('li')).map(li => li.textContent);
+            if (attendeeName && !existingAttendees.includes(attendeeName)) {
+                const li = document.createElement('li');
+                li.textContent = attendeeName;
+                attendeeList.appendChild(li);
+            } else if (existingAttendees.includes(attendeeName)) {
+                console.log("Attendee already added.");
+            }
+        }
+
+        /**
+         * Generates and displays the final HTML email templates based on user input.
+         */
+        function generateEmails() {
+            // Get the main output container and show it
+            const outputContainer = document.getElementById('output-container');
+            outputContainer.classList.remove('hidden');
+
+            const firstName = document.getElementById('candidate-first-name').value.trim(); // Trim the first name
+            const lastName = document.getElementById('candidate-last-name').value;
+            const candidateEmail = document.getElementById('candidate-email').value;
+            const candidateSource = document.getElementById('candidate-source').value;
+            const teamSelection = document.getElementById('team-selection').value;
+
+            // Combine first and last name for full name in emails
+            const fullName = `${firstName} ${lastName}`.trim();
+            
+            if (!firstName) {
+                alert('Please enter the candidate\'s first name.');
+                outputContainer.classList.add('hidden'); // Hide output if validation fails
+                return;
+            }
+
+            const daySections = document.querySelectorAll('.day-section');
+            if (daySections.length === 0) {
+                const content = document.getElementById('email-1-container').querySelector('.email-content');
+                content.innerHTML = `<p class="text-center text-gray-500">No interview days have been added yet.</p>`;
+                document.getElementById('email-2-container').querySelector('.email-content').innerHTML = '';
+                document.getElementById('email-3-container').querySelector('.email-content').innerHTML = '';
+                switchEmailTab('tab-1');
+                return;
+            }
+
+            // Collect all interview data
+            const allInterviewData = [];
+            daySections.forEach(day => {
+                const dateInput = day.querySelector('.date-input');
+                const rawDate = dateInput.value;
+                if (!rawDate) return;
+
+                const dayData = {
+                    date: new Date(rawDate + 'T00:00:00'),
+                    slots: []
+                };
+
+                const slotSections = day.querySelectorAll('.slot-section');
+                slotSections.forEach(slot => {
+                    const startTime = slot.querySelector('.start-time-input').value;
+                    const endTime = slot.querySelector('.end-time-input').value;
+                    const sessionName = slot.querySelector('.session-input').value;
+                    const isBreak = slot.querySelector('.break-checkbox').checked;
+                    const isWrapUp = slot.querySelector('.wrap-up-checkbox').checked;
+                    const attendees = Array.from(slot.querySelectorAll('.attendee-list li')).map(li => li.textContent);
+                    const interviewFormUrl = slot.querySelector('.interview-form-url-input').value;
+                    
+                    if (startTime) {
+                        dayData.slots.push({
+                            startTime: startTime,
+                            endTime: endTime,
+                            sessionName: sessionName,
+                            isBreak: isBreak,
+                            isWrapUp: isWrapUp,
+                            attendees: attendees,
+                            interviewFormUrl: interviewFormUrl
+                        });
+                    }
+                });
+                
+                if (dayData.slots.length > 0) {
+                    allInterviewData.push(dayData);
+                }
+            });
+
+            // Sort by date, then by time
+            allInterviewData.sort((a, b) => a.date - b.date);
+            allInterviewData.forEach(day => {
+                day.slots.sort((a, b) => a.startTime.localeCompare(b.startTime));
+            });
+
+            let candidateScheduleBody = '';
+            let teamScheduleBody = '';
+            let confirmationScheduleBody = '';
+            const interviewDates = [];
+            let totalCalendarInvites = 0;
+            let sessionCounter = 1;
+
+            allInterviewData.forEach(day => {
+                const formattedDay = day.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+                interviewDates.push(formattedDay);
+                
+                // Add date for the confirmation email (line-by-line)
+                confirmationScheduleBody += `<h3><strong><u>${formattedDay}</u></strong></h3>`;
+
+                // Add date row for the candidate and team tables
+                candidateScheduleBody += `
+                    <tr>
+                        <td colspan="2" style="font-weight: 700; background-color: #f9fafb; border: 1px solid #d1d5db; padding: 12px; text-align: left; vertical-align: top;">${formattedDay}</td>
+                    </tr>
+                `;
+                teamScheduleBody += `
+                    <tr>
+                        <td colspan="3" style="font-weight: 700; background-color: #f9fafb; border: 1px solid #d1d5db; padding: 12px; text-align: left; vertical-align: top;">${formattedDay}</td>
+                    </tr>
+                `;
+                
+                day.slots.forEach(slot => {
+                    const formattedStartTime = new Date(`2000-01-01T${slot.startTime}`).toLocaleTimeString('en-US', { hour: 'numeric', minute: 'numeric', hour12: true });
+                    const formattedEndTime = new Date(`2000-01-01T${slot.endTime}`).toLocaleTimeString('en-US', { hour: 'numeric', minute: 'numeric', hour12: true });
+                    
+                    let attendeesString = '';
+                    const attendeesArray = slot.attendees.map(name => {
+                        let link = null;
+                        // Find the attendee's bio link from the master list
+                        for (const team in attendeesList) {
+                            const foundAttendee = attendeesList[team].find(att => att.name === name);
+                            if (foundAttendee) {
+                                link = foundAttendee.bioLink;
+                                break;
+                            }
+                        }
+                        
+                        return link ? `<a href="${link}" target="_blank" style="color: #4338ca; text-decoration: underline;">${name}</a>` : name;
+                    });
+                    
+                    attendeesString = attendeesArray.join(' and ');
+                    
+                    let teamScheduleMeetingText = '';
+                    let sessionLink = '';
+
+                    if (slot.isBreak) {
+                        teamScheduleMeetingText = 'Break';
+                        sessionLink = '';
+                    } else if (slot.isWrapUp) {
+                        teamScheduleMeetingText = `Wrap up with ${attendeesString}`;
+                        // Per user request, "Session #" is not included for wrap up sessions.
+                        sessionLink = '';
+                        totalCalendarInvites++; 
+                    } else if (slot.attendees.length > 0) {
+                         // Default to "Meeting with" if it's not a break or a wrap-up
+                        teamScheduleMeetingText = `Meeting with ${attendeesString}`;
+                        totalCalendarInvites++;
+                        if (slot.interviewFormUrl) {
+                            sessionLink = `<a href="${slot.interviewFormUrl}" target="_blank" style="color: #4338ca; text-decoration: underline;">Session ${sessionCounter}</a>`;
+                        } else {
+                            sessionLink = `Session ${sessionCounter}`;
+                        }
+                         sessionCounter++;
+                    }
+                    
+                    // Candidate Schedule Row
+                    candidateScheduleBody += `
+                        <tr style="background-color: white;">
+                            <td style="border: 1px solid #d1d5db; padding: 12px; text-align: left; vertical-align: top;">${formattedStartTime} – ${formattedEndTime}</td>
+                            <td style="border: 1px solid #d1d5db; padding: 12px; text-align: left; vertical-align: top;">${teamScheduleMeetingText}</td>
+                        </tr>
+                    `;
+
+                    // Team Schedule Row
+                    teamScheduleBody += `
+                        <tr style="background-color: white;">
+                            <td style="border: 1px solid #d1d5db; padding: 12px; text-align: left; vertical-align: top;">${formattedStartTime} – ${formattedEndTime}</td>
+                            <td style="border: 1px solid #d1d5db; padding: 12px; text-align: left; vertical-align: top;">${teamScheduleMeetingText}</td>
+                            <td style="border: 1px solid #d1d5db; padding: 12px; text-align: left; vertical-align: top;">${sessionLink}</td>
+                        </tr>
+                    `;
+                    
+                    // Confirmation Email Row (line by line)
+                    if (slot.sessionName) {
+                        confirmationScheduleBody += `<p>${formattedStartTime} – ${formattedEndTime}: ${slot.sessionName}</p>`;
+                    } else {
+                         // Fallback in case there is no custom name and it's not a break
+                        confirmationScheduleBody += `<p>${formattedStartTime} – ${formattedEndTime}: Interview Session ${sessionCounter-1}</p>`;
+                    }
+                });
+            });
+
+            // Format the list of interview dates for the candidate email
+            let formattedDates = '';
+            if (interviewDates.length > 0) {
+                if (interviewDates.length === 1) {
+                    formattedDates = `<strong>${interviewDates[0]}</strong>`;
+                } else if (interviewDates.length === 2) {
+                    formattedDates = `<strong>${interviewDates[0]}</strong> and <strong>${interviewDates[1]}</strong>`;
+                } else {
+                    const lastDate = interviewDates.pop();
+                    formattedDates = `<strong>${interviewDates.join('</strong>, <strong>')}</strong> and <strong>${lastDate}</strong>`;
+                }
+            }
+            
+            // NEW CORRECTED LINKS FROM WORD DOC
+            const employeeExperienceLink = "https://www.youtube.com/watch?v=fZ6Aa8Zyngs";
+            const workLifeBalanceLink = "https://www.youtube.com/watch?si=mychd7dzxhUnlQV8&v=LitFW4wfoUU&feature=youtu.be";
+            const instagramLink = "https://www.instagram.com/maxlocrit/";
+            
+            // Style for the tables
+            const tableStyle = `
+                <style>
+                    .schedule-table {
+                        border-collapse: collapse;
+                        width: 100%;
+                    }
+                    .schedule-table th, .schedule-table td {
+                        border: 1px solid #d1d5db;
+                        padding: 12px;
+                        text-align: left;
+                        vertical-align: top;
+                    }
+                    .schedule-table th {
+                        background-color: #f3f4f6;
+                        font-weight: 600;
+                    }
+                    .schedule-table tr:nth-child(even) {
+                        background-color: #f9fafb;
+                    }
+                </style>
+            `;
+
+            // Get email content containers
+            const email1ContentDiv = document.getElementById('email-1-container').querySelector('.email-content');
+            const email2ContentDiv = document.getElementById('email-2-container').querySelector('.email-content');
+            const email3ContentDiv = document.getElementById('email-3-container').querySelector('.email-content');
+
+            // Get the current template subject and body from the editor
+            const templateBodyHTML = document.getElementById('template-body').innerHTML;
+            const templateSubject = document.getElementById('template-subject').value;
+
+            // Simple replace of placeholders in the HTML content
+            const template1Body = templateBodyHTML.replace(/first name/g, firstName)
+                                                  .replace(/schedule_placeholder/g, confirmationScheduleBody);
+            
+            // Process other templates. Note that we get the full body from the saved templates data,
+            // as the editor div only holds the currently selected template's body.
+            const template2FullBody = emailTemplates['email-2'].body
+                .replace(/first name/g, firstName)
+                .replace(/team_name/g, teamSelection.toLowerCase())
+                .replace(/interview_dates/g, `<strong>${formattedDates}</strong>`)
+                .replace(/total_invites/g, totalCalendarInvites)
+                .replace(/candidate_schedule_placeholder/g, `
+                    <table class="schedule-table">
+                        <tbody>${candidateScheduleBody}</tbody>
+                    </table>`)
+                .replace(/our employee experience/g, `<a href="${employeeExperienceLink}" target="_blank" style="color: #4338ca; text-decoration: underline;">our employee experience</a>`)
+                .replace(/how we make balance possible/g, `<a href="${workLifeBalanceLink}" target="_blank" style="color: #4338ca; text-decoration: underline;">how we make balance possible</a>`)
+                .replace(/Instagram/g, `<a href="${instagramLink}" target="_blank" style="color: #4338ca; text-decoration: underline;">Instagram</a>`);
+
+            const template3FullBody = emailTemplates['email-3'].body
+                .replace(/full_name/g, fullName)
+                .replace(/candidate_email/g, candidateEmail)
+                .replace(/candidate_source/g, candidateSource)
+                .replace(/team_schedule_placeholder/g, `
+                    <table id="team-schedule-table" class="schedule-table">
+                        <tbody>${teamScheduleBody}</tbody>
+                    </table>`);
+
+            // Populate the email content divs with the processed templates
+            email1ContentDiv.innerHTML = template1Body;
+            email2ContentDiv.innerHTML = tableStyle + template2FullBody;
+            email3ContentDiv.innerHTML = tableStyle + template3FullBody;
+
+            // Automatically switch to the first tab on generation
+            switchEmailTab('tab-1');
+        }
+
+        /**
+         * Renders the attendee manager section from the current `attendeesList`.
+         */
+        function renderAttendeeManager() {
+            const attendeeListContainer = document.getElementById('attendee-list-container');
+            const newAttendeeTeamSelect = document.getElementById('new-attendee-team');
+            
+            // Clear existing content and select options
+            attendeeListContainer.innerHTML = '';
+            newAttendeeTeamSelect.innerHTML = '';
+            
+            const teamNames = Object.keys(attendeesList).sort();
+
+            if (teamNames.length === 0) {
+                attendeeListContainer.innerHTML = `<p class="text-center text-gray-500 italic">No attendees or teams found. Add a team above.</p>`;
+                return;
+            }
+
+            // Populate the team select dropdown and render the lists
+            teamNames.forEach(team => {
+                // Add option to the select dropdown
+                const option = document.createElement('option');
+                option.value = team;
+                option.textContent = team;
+                newAttendeeTeamSelect.appendChild(option);
+
+                // Create the HTML for the attendee group
+                const teamDiv = document.createElement('div');
+                teamDiv.className = 'team-group bg-white p-4 rounded-lg shadow-sm';
+                teamDiv.innerHTML = `<h3 class="text-lg font-semibold text-gray-800 mb-2">${team}</h3><ul class="space-y-2"></ul>`;
+                
+                const ul = teamDiv.querySelector('ul');
+                attendeesList[team].forEach(attendee => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-center justify-between p-2 bg-gray-50 rounded-md';
+                    const attendeeName = attendee.bioLink ?
+                        `<a href="${attendee.bioLink}" target="_blank" class="text-blue-600 hover:underline">${attendee.name}</a>` :
+                        attendee.name;
+                    
+                    li.innerHTML = `
+                        <span class="text-sm">${attendeeName}</span>
+                        <button class="remove-attendee-btn p-1 rounded-full text-white bg-red-500 hover:bg-red-600 transition-colors duration-200"
+                            data-name="${attendee.name}" data-team="${team}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    `;
+                    ul.appendChild(li);
+                });
+                attendeeListContainer.appendChild(teamDiv);
+            });
+        }
+
+        /**
+         * Adds a new attendee to the master list and saves.
+         * @param {string} team - The team to add the attendee to.
+         * @param {string} name - The name of the new attendee.
+         * @param {string} bioLink - The bio link for the new attendee.
+         */
+        function addAttendeeToMasterList(team, name, bioLink) {
+            if (!attendeesList[team]) {
+                attendeesList[team] = []; // Create a new team array if it doesn't exist
+            }
+            // Check for duplicates by name before adding
+            const exists = attendeesList[team].some(attendee => attendee.name === name);
+            if (!exists) {
+                attendeesList[team].push({ name, bioLink });
+                attendeesList[team].sort((a, b) => a.name.localeCompare(b.name)); // Keep the list sorted by name
+                saveAttendees();
+                renderAttendeeManager(); // Re-render the UI
+            } else {
+                console.log("Attendee with this name already exists in the team.");
+            }
+        }
+
+        /**
+         * Removes an attendee from the master list and saves.
+         * @param {string} team - The team the attendee belongs to.
+         * @param {string} name - The name of the attendee to remove.
+         */
+        function removeAttendee(team, name) {
+            if (attendeesList[team]) {
+                const initialLength = attendeesList[team].length;
+                attendeesList[team] = attendeesList[team].filter(attendee => attendee.name !== name);
+                
+                if (attendeesList[team].length < initialLength) {
+                    if (attendeesList[team].length === 0) {
+                        delete attendeesList[team]; // Remove the team if it's empty
+                    }
+                    saveAttendees();
+                    renderAttendeeManager(); // Re-render the UI
+                }
+            }
+        }
+        
+        /**
+         * Renders the selected template in the editor.
+         * @param {string} templateId - The ID of the template to render (e.g., 'email-1').
+         */
+        function renderTemplateEditor(templateId) {
+            const template = emailTemplates[templateId];
+            if (template) {
+                document.getElementById('template-subject').value = template.subject;
+                // Set the innerHTML for the contenteditable div
+                document.getElementById('template-body').innerHTML = template.body;
+            }
+        }
+        
+        /**
+         * Saves the current content from the template editor to the data model.
+         */
+        function saveCurrentTemplate() {
+            const templateId = document.getElementById('template-selector').value;
+            const subject = document.getElementById('template-subject').value;
+            // Get the innerHTML to save the rich text formatting
+            const body = document.getElementById('template-body').innerHTML;
+            
+            if (emailTemplates[templateId]) {
+                emailTemplates[templateId].subject = subject;
+                emailTemplates[templateId].body = body;
+                saveTemplates();
+                
+                // Update the dropdown option text
+                renderTemplateSelector();
+                document.getElementById('template-selector').value = templateId;
+                
+                const statusDiv = document.getElementById('template-status');
+                statusDiv.textContent = 'Changes saved automatically.';
+                setTimeout(() => {
+                    statusDiv.textContent = '';
+                }, 3000);
+            }
+        }
+
+    </script>
+</body>
+</html>
